@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PARKING AREA – Sistem Manajemen Parkir</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js"></script>
+</head>
+
+<body>
+
+  <!-- ============ AUTH ============ -->
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="logo-circle">
+          <img src="logo.jpeg" alt="Logo">
+        </div>
+        <h2>Parking Area</h2>
+        <p>SMK MAHAPUTRA</p>
+      </div>
+
+      <div class="tab-group">
+        <button class="tab-btn active" onclick="setRole('admin',this)">Login Admin</button>
+        <button class="tab-btn" onclick="setRole('petugas',this)">Login Petugas</button>
+        <button class="tab-btn" onclick="setRole('owner',this)">Login Owner</button>
+      </div>
+
+      <div class="auth-alert" id="authAlert">Username atau password salah!</div>
+
+      <div class="form-group">
+        <label>Username</label>
+        <div class="input-wrap">
+          <input type="text" id="loginUser" placeholder="Masukkan username..." />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="input-wrap">
+          <input type="password" id="loginPass" placeholder="Masukkan password..." />
+          <button type="button" class="toggle-pw" onclick="togglePw()" title="Tampilkan password">
+            <svg id="eyeIconAuth" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="extras">
+        <label class="remember"><input type="checkbox" id="rememberMe" /> Ingatkan saya</label>
+        <button type="button" class="forgot" onclick="showToast('Hubungi administrator sistem.','#1565C0')">Lupa
+          password?</button>
+      </div>
+      <button class="btn-login" id="btnLogin" onclick="doLogin()">Login</button>
+      <div class="role-badge-auth">Login sebagai <span id="roleLabelAuth">Admin</span></div>
+    </div>
+  </div>
+
+  <!-- ============ ADMIN APP ============ -->
+  <div class="app" id="adminApp">
+    <div class="navbar">
+      <div class="brand">
+        Sistem Parking Area
+      </div>
+      <div class="navbar-right">
+        <span class="user-name">Administrator</span>
+        <span class="badge-role">Admin</span>
+        <button class="btn-logout" onclick="doLogout()">Logout</button>
+      </div>
+    </div>
+    <div class="layout">
+      <div class="sidebar">
+        <ul class="sidebar-menu" id="adminMenu">
+          <li><a class="active" onclick="showAdminPage('dashboard',this)"><svg viewBox="0 0 24 24">
+                <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" />
+              </svg>Dashboard</a></li>
+          <li><a onclick="showAdminPage('tarif',this)"><svg viewBox="0 0 24 24">
+                <path
+                  d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z" />
+              </svg>Tarif Parkir</a></li>
+          <li><a onclick="showAdminPage('area',this)"><svg viewBox="0 0 24 24">
+                <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" />
+              </svg>Area Parkir</a></li>
+          <li><a onclick="showAdminPage('kendaraan',this)"><svg viewBox="0 0 24 24">
+                <path
+                  d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99z" />
+              </svg>Data Kendaraan</a></li>
+          <li><a onclick="showAdminPage('riwayat',this)"><svg viewBox="0 0 24 24">
+                <path
+                  d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z" />
+              </svg>Riwayat</a></li>
+        </ul>
+      </div>
+      <div class="content">
+
+        <!-- DASHBOARD ADMIN -->
+        <div class="page active" id="admin-dashboard">
+          <div class="page-title">Dashboard Admin</div>
+          <div class="stat-grid">
+            <div class="stat-card blue">
+              <div class="icon"><svg viewBox="0 0 24 24">
+                  <path
+                    d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99z" />
+                </svg></div>
+              <div class="label">Total Transaksi</div>
+              <div class="value" id="dashTotalTx">48</div>
+              <div class="sub">Bulan ini</div>
+            </div>
+            <div class="stat-card green">
+              <div class="icon"><svg viewBox="0 0 24 24">
+                  <path
+                    d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z" />
+                </svg></div>
+              <div class="label">Total Pendapatan</div>
+              <div class="value">Rp 144K</div>
+              <div class="sub">Bulan ini</div>
+            </div>
+            <div class="stat-card orange">
+              <div class="icon"><svg viewBox="0 0 24 24">
+                  <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" />
+                </svg></div>
+              <div class="label">Area Aktif</div>
+              <div class="value">4</div>
+              <div class="sub">Area A, B, C, D</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Transaksi Terbaru</h3>
+            </div>
+            <div class="card-body">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Plat Nomor</th>
+                    <th>Jenis</th>
+                    <th>Area</th>
+                    <th>Masuk</th>
+                    <th>Keluar</th>
+                    <th>Biaya</th>
+                  </tr>
+                </thead>
+                <tbody id="dashTxTable">
+                  <tr>
+                    <td><b>D 1214 DBT</b></td>
+                    <td><span class="badge badge-motor">Motor</span></td>
+                    <td>Area A</td>
+                    <td>21 Apr 06:30</td>
+                    <td>21 Apr 14:30</td>
+                    <td class="rp">Rp 2.000</td>
+                  </tr>
+                  <tr>
+                    <td><b>D 123 AGB</b></td>
+                    <td><span class="badge badge-mobil">Mobil</span></td>
+                    <td>Area B</td>
+                    <td>22 Apr 08:00</td>
+                    <td>22 Apr 17:00</td>
+                    <td class="rp">Rp 5.000</td>
+                  </tr>
+                  <tr>
+                    <td><b>D 123 REN</b></td>
+                    <td><span class="badge badge-motor">Motor</span></td>
+                    <td>Area A</td>
+                    <td>23 Apr 07:15</td>
+                    <td>23 Apr 15:15</td>
+                    <td class="rp">Rp 2.000</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TARIF ADMIN -->
+        <div class="page" id="admin-tarif">
+          <div class="page-title">Tarif Parkir</div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Daftar Tarif Parkir</h3><button class="btn btn-primary" onclick="openModal('modalTambahTarif')">+
+                Tambah Tarif</button>
+            </div>
+            <div class="card-body">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Jenis Kendaraan</th>
+                    <th>Tarif/Jam</th>
+                    <th>Tarif Minimum</th>
+                    <th>Tanggal Dibuat</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tarifTable">
+                  <tr>
+                    <td>Motor</td>
+                    <td class="rp">Rp 1.000</td>
+                    <td class="rp">Rp 2.000</td>
+                    <td>01/01/2026</td>
+                    <td>
+                      <div class="btn-group"><button class="btn btn-warning btn-sm" onclick="editTarif(this)">
+                          Edit</button><button class="btn btn-danger btn-sm" onclick="hapusKonfirmasi(this)">
+                          Hapus</button></div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Mobil</td>
+                    <td class="rp">Rp 2.000</td>
+                    <td class="rp">Rp 5.000</td>
+                    <td>01/01/2026</td>
+                    <td>
+                      <div class="btn-group"><button class="btn btn-warning btn-sm" onclick="editTarif(this)">
+                          Edit</button><button class="btn btn-danger btn-sm" onclick="hapusKonfirmasi(this)">
+                          Hapus</button></div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- AREA ADMIN -->
+        <div class="page" id="admin-area">
+          <div class="page-title">Area Parkir</div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Daftar Area Parkir</h3><button class="btn btn-primary" onclick="openModal('modalTambahArea')">+ Tambah
+                Area</button>
+            </div>
+            <div class="card-body">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nama Area</th>
+                    <th>Kapasitas Motor</th>
+                    <th>Kapasitas Mobil</th>
+                    <th>Penanggung Jawab</th>
+                    <th>Tarif Motor</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="areaTable">
+                  <tr>
+                    <td><b>Area A</b></td>
+                    <td>20</td>
+                    <td>10</td>
+                    <td>Budi</td>
+                    <td class="rp">Rp 1.000/jam</td>
+                    <td>
+                      <div class="btn-group"><button class="btn btn-warning btn-sm" onclick="editBaris(this)">
+                          Edit</button><button class="btn btn-danger btn-sm" onclick="hapusKonfirmasi(this)">
+                          Hapus</button></div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><b>Area B</b></td>
+                    <td>15</td>
+                    <td>8</td>
+                    <td>Sari</td>
+                    <td class="rp">Rp 1.000/jam</td>
+                    <td>
+                      <div class="btn-group"><button class="btn btn-warning btn-sm" onclick="editBaris(this)">
+                          Edit</button><button class="btn btn-danger btn-sm" onclick="hapusKonfirmasi(this)">
+                          Hapus</button></div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- KENDARAAN ADMIN -->
+        <div class="page" id="admin-kendaraan">
+          <div class="page-title">Data Kendaraan</div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Daftar Kendaraan</h3><button class="btn btn-primary" onclick="openModal('modalTambahKendaraan')">+
+                Tambah Kendaraan</button>
+            </div>
+            <div class="card-body">
+              <div style="padding:10px 12px;border-bottom:1px solid var(--gray-border);">
+                <input class="search-input" placeholder="Cari plat nomor, pemilik..."
+                  oninput="filterKendaraan(this.value,'kendaraanTable')" />
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Plat Nomor</th>
+                    <th>Jenis</th>
+                    <th>Pemilik</th>
+                    <th>No. Telepon</th>
+                    <th>Tanggal Daftar</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="kendaraanTable">
+                  <tr>
+                    <td><b>D 1214 DBT</b></td>
+                    <td><span class="badge badge-motor">Motor</span></td>
+                    <td>Riva Renaldi</td>
+                    <td>085365019373</td>
+                    <td>21 April 2026</td>
+                    <td>
+                      <button class="btn btn-danger btn-sm"
+                          onclick="hapusKonfirmasi(this)">Hapus</button></div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><b>D 123 AGB</b></td>
+                    <td><span class="badge badge-mobil">Mobil</span></td>
+                    <td>Revan Aibab</td>
+                    <td>082315146350</td>
+                    <td>22 April 2026</td>
+                    <td>
+                      <button class="btn btn-danger btn-sm"
+                          onclick="hapusKonfirmasi(this)">Hapus</button></div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><b>D 123 REN</b></td>
+                    <td><span class="badge badge-motor">Motor</span></td>
+                    <td>Ruspandi</td>
+                    <td>085795003862</td>
+                    <td>22 April 2026</td>
+                    <td>
+                      <button class="btn btn-danger btn-sm"
+                          onclick="hapusKonfirmasi(this)">Hapus</button></div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIWAYAT ADMIN -->
+        <div class="page" id="admin-riwayat">
+          <div class="page-title">Riwayat Transaksi</div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Transaksi Selesai</h3>
+            </div>
+            <div class="card-body">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Plat Nomor</th>
+                    <th>Jenis</th>
+                    <th>Area</th>
+                    <th>Masuk</th>
+                    <th>Keluar</th>
+                    <th>Durasi</th>
+                    <th>Biaya</th>
+                  </tr>
+                </thead>
+                <tbody id="adminRiwayatTable">
+                  <tr>
+                    <td><b>D 1214 DBT</b></td>
+                    <td><span class="badge badge-motor">Motor</span></td>
+                    <td>Area A</td>
+                    <td>21 Apr 06:30</td>
+                    <td>21 Apr 14:30</td>
+                    <td>8 jam</td>
+                    <td class="rp">Rp 2.000</td>
+                  </tr>
+                  <tr>
+                    <td><b>D 123 AGB</b></td>
+                    <td><span class="badge badge-mobil">Mobil</span></td>
+                    <td>Area B</td>
+                    <td>22 Apr 08:00</td>
+                    <td>22 Apr 17:00</td>
+                    <td>9 jam</td>
+                    <td class="rp">Rp 5.000</td>
+                  </tr>
+                  <tr>
+                    <td><b>D 123 REN</b></td>
+                    <td><span class="badge badge-motor">Motor</span></td>
+                    <td>Area A</td>
+                    <td>23 Apr 07:15</td>
+                    <td>23 Apr 15:15</td>
+                    <td>8 jam</td>
+                    <td class="rp">Rp 2.000</td>
+                  </tr>
+                  <tr>
+                    <td><b>D 123 USA</b></td>
+                    <td><span class="badge badge-motor">Motor</span></td>
+                    <td>Area A</td>
+                    <td>23 Apr 09:00</td>
+                    <td>23 Apr 18:00</td>
+                    <td>9 jam</td>
+                    <td class="rp">Rp 2.000</td>
+                  </tr>
+                  <tr>
+                    <td><b>D 123 ASD</b></td>
+                    <td><span class="badge badge-motor">Motor</span></td>
+                    <td>Area A</td>
+                    <td>27 Apr 08:00</td>
+                    <td>27 Apr 16:17</td>
+                    <td>8 jam</td>
+                    <td class="rp">Rp 2.000</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="tx-summary"><span>Total: <b id="riwayatTotal">5 Transaksi</b></span><span>Pendapatan: <b
+                    class="rp" id="riwayatPendapatan">Rp 13.000</b></span></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PETUGAS APP ============ -->
+  <div class="app" id="petugasApp">
+    <div class="navbar">
+      <div class="brand">
+        Sistem Parkir Area
+      </div>
+      <div class="navbar-right">
+        <span class="user-name">Petugas Parkir</span>
+        <span class="badge-role">Petugas</span>
+        <button class="btn-logout" onclick="doLogout()">⏻ Logout</button>
+      </div>
+    </div>
+    <div class="layout">
+      <div class="sidebar">
+        <ul class="sidebar-menu">
+          <li><a class="active" onclick="showPetugasPage('dashboard',this)"><svg viewBox="0 0 24 24">
+                <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" />
+              </svg>Dashboard</a></li>
+          <li><a onclick="showPetugasPage('transaksi',this)"><svg viewBox="0 0 24 24">
+                <path
+                  d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99z" />
+              </svg>Transaksi Parkir</a></li>
+          <li><a onclick="showPetugasPage('riwayat-p',this)"><svg viewBox="0 0 24 24">
+                <path
+                  d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z" />
+              </svg>Riwayat</a></li>
+        </ul>
+      </div>
+      <div class="content">
+
+        <!-- DASHBOARD PETUGAS -->
+        <div class="page active" id="petugas-dashboard">
+          <div class="page-title">Dashboard Petugas</div>
+          <div class="stat-grid">
+            <div class="stat-card blue">
+              <div class="icon"><svg viewBox="0 0 24 24">
+                  <path
+                    d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99z" />
+                </svg></div>
+              <div class="label">Parkir Aktif</div>
+              <div class="value" id="statAktif">2</div>
+              <div class="sub">Kendaraan sedang parkir</div>
+            </div>
+            <div class="stat-card green">
+              <div class="icon"><svg viewBox="0 0 24 24">
+                  <path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z" />
+                </svg></div>
+              <div class="label">Selesai Hari Ini</div>
+              <div class="value" id="statSelesai">3</div>
+              <div class="sub">Transaksi selesai</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Slot Area Parkir</h3>
+            </div>
+            <div class="card-body" style="padding:1rem;">
+              <div class="area-card">
+                <h4>Area A – Motor</h4>
+                <div class="area-info" id="infoSlotA">Kapasitas: 100 | Terisi: 14 | Kosong: 86</div>
+                <div class="slot-grid" id="slotA"></div>
+              </div>
+              <div class="area-card">
+                <h4>Area B – Mobil</h4>
+                <div class="area-info" id="infoSlotB">Kapasitas: 100 | Terisi: 4 | Kosong: 96</div>
+                <div class="slot-grid" id="slotB"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TRANSAKSI PETUGAS -->
+        <div class="page" id="petugas-transaksi">
+          <div class="page-title">Transaksi Parkir</div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Parkir Aktif</h3><button class="btn btn-primary" onclick="openModal('modalParkir')">+ Parkir
+                Masuk</button>
+            </div>
+            <div class="card-body" style="padding:1rem;" id="aktivTxList">
+              <div class="tx-card">
+                <div class="tx-plate">D 1214 OBT</div>
+                <div class="tx-info">
+                  <div class="tx-name">Rizki – Motor</div>
+                  <div class="tx-meta">Area A · Masuk: 03 Apr 2026 06:44</div>
+                </div>
+                <div class="tx-actions">
+                  <div class="tx-cost">Rp 2.000</div><button class="btn btn-success btn-sm" onclick="parkout(this)">✓
+                    Keluar</button>
+                </div>
+              </div>
+              <div class="tx-card">
+                <div class="tx-plate">D 1556 JF</div>
+                <div class="tx-info">
+                  <div class="tx-name">Sandi – Mobil</div>
+                  <div class="tx-meta">Area B · Masuk: 03 Apr 2026 07:30</div>
+                </div>
+                <div class="tx-actions">
+                  <div class="tx-cost">Rp 5.000</div><button class="btn btn-success btn-sm" onclick="parkout(this)">✓
+                    Keluar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIWAYAT PETUGAS -->
+        <div class="page" id="petugas-riwayat-p">
+          <div class="page-title">Riwayat Transaksi</div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Transaksi Selesai</h3>
+            </div>
+            <div class="card-body">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Plat Nomor</th>
+                    <th>Jenis</th>
+                    <th>Area</th>
+                    <th>Masuk</th>
+                    <th>Keluar</th>
+                    <th>Durasi</th>
+                    <th>Biaya</th>
+                  </tr>
+                </thead>
+                <tbody id="petugasRiwayatTable">
+                  <tr>
+                    <td><b>D 1214 DBT</b></td>
+                    <td><span class="badge badge-motor">Motor</span></td>
+                    <td>Area A</td>
+                    <td>21 Apr 06:30</td>
+                    <td>21 Apr 14:30</td>
+                    <td>8 jam</td>
+                    <td class="rp">Rp 2.000</td>
+                  </tr>
+                  <tr>
+                    <td><b>D 1214 AGB</b></td>
+                    <td><span class="badge badge-mobil">Mobil</span></td>
+                    <td>Area B</td>
+                    <td>22 Apr 08:00</td>
+                    <td>22 Apr 17:00</td>
+                    <td>9 jam</td>
+                    <td class="rp">Rp 5.000</td>
+                  </tr>
+                  <tr>
+                    <td><b>D 1214 FA</b></td>
+                    <td><span class="badge badge-motor">Motor</span></td>
+                    <td>Area A</td>
+                    <td>23 Apr 07:15</td>
+                    <td>23 Apr 15:15</td>
+                    <td>8 jam</td>
+                    <td class="rp">Rp 2.000</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="tx-summary"><span>Total: <b>3 Transaksi</b></span><span>Pendapatan: <b class="rp">Rp
+                    9.000</b></span></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ OWNER APP ============ -->
+  <div class="app" id="ownerApp">
+    <div class="navbar">
+      <div class="brand">
+        Sistem Parkir Area
+      </div>
+      <div class="navbar-right">
+        <span class="user-name">Pemilik Area</span>
+        <span class="badge-role">Owner</span>
+        <button class="btn-logout" onclick="doLogout()">⏻ Logout</button>
+      </div>
+    </div>
+    <div class="layout">
+      <div class="sidebar">
+        <ul class="sidebar-menu">
+          <li><a class="active" onclick="showOwnerPage('dashboard',this)"><svg viewBox="0 0 24 24">
+                <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" />
+              </svg>Dashboard</a></li>
+          <li><a onclick="showOwnerPage('kendaraan-o',this)"><svg viewBox="0 0 24 24">
+                <path
+                  d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99z" />
+              </svg>Data Kendaraan</a></li>
+        </ul>
+      </div>
+      <div class="content">
+
+        <!-- DASHBOARD OWNER -->
+        <div class="page active" id="owner-dashboard">
+          <div class="page-title">Dashboard Owner</div>
+          <div class="card" style="margin-bottom:1rem;">
+            <div class="card-header">
+              <h3>Rekap Transaksi</h3>
+              <div style="display:flex;gap:8px;align-items:center;font-size:12px;">
+                Dari: <input type="date" value="2026-04-21"
+                  style="padding:4px 8px;border:1.5px solid var(--gray-border);border-radius:6px;font-size:12px;outline:none;font-family:'Poppins',sans-serif;" />
+                Sampai: <input type="date" value="2026-04-27"
+                  style="padding:4px 8px;border:1.5px solid var(--gray-border);border-radius:6px;font-size:12px;outline:none;font-family:'Poppins',sans-serif;" />
+              </div>
+            </div>
+            <div class="card-body" style="padding:1rem;">
+              <div class="stat-grid">
+                <div class="stat-card green">
+                  <div class="icon"><svg viewBox="0 0 24 24">
+                      <path
+                        d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z" />
+                    </svg></div>
+                  <div class="label">Total Pendapatan</div>
+                  <div class="value">Rp 13.000</div>
+                </div>
+                <div class="stat-card blue">
+                  <div class="icon"><svg viewBox="0 0 24 24">
+                      <path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z" />
+                    </svg></div>
+                  <div class="label">Total Transaksi</div>
+                  <div class="value">5</div>
+                </div>
+                <div class="stat-card orange">
+                  <div class="icon"><svg viewBox="0 0 24 24">
+                      <path
+                        d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
+                    </svg></div>
+                  <div class="label">Rata-Rata/Transaksi</div>
+                  <div class="value">Rp 2.600</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Detail Transaksi</h3>
+            </div>
+            <div class="card-body">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tanggal</th>
+                    <th>Plat Nomor</th>
+                    <th>Jenis</th>
+                    <th>Area</th>
+                    <th>Durasi</th>
+                    <th>Biaya</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>21 Apr 2026</td>
+                    <td><b>D 1214 DBT</b></td>
+                    <td><span class="badge badge-motor">Motor</span></td>
+                    <td>Area A</td>
+                    <td>8 Jam</td>
+                    <td class="rp">Rp 2.000</td>
+                  </tr>
+                  <tr>
+                    <td>22 Apr 2026</td>
+                    <td><b>D 123 AGB</b></td>
+                    <td><span class="badge badge-mobil">Mobil</span></td>
+                    <td>Area B</td>
+                    <td>9 Jam</td>
+                    <td class="rp">Rp 5.000</td>
+                  </tr>
+                  <tr>
+                    <td>23 Apr 2026</td>
+                    <td><b>D 123 REN</b></td>
+                    <td><span class="badge badge-motor">Motor</span></td>
+                    <td>Area A</td>
+                    <td>8 Jam</td>
+                    <td class="rp">Rp 2.000</td>
+                  </tr>
+                  <tr>
+                    <td>23 Apr 2026</td>
+                    <td><b>D 123 USA</b></td>
+                    <td><span class="badge badge-motor">Motor</span></td>
+                    <td>Area A</td>
+                    <td>9 Jam</td>
+                    <td class="rp">Rp 2.000</td>
+                  </tr>
+                  <tr>
+                    <td>27 Apr 2026</td>
+                    <td><b>D 123 ASD</b></td>
+                    <td><span class="badge badge-motor">Motor</span></td>
+                    <td>Area A</td>
+                    <td>8 Jam</td>
+                    <td class="rp">Rp 2.000</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- KENDARAAN OWNER -->
+        <div class="page" id="owner-kendaraan-o">
+          <div class="page-title">Data Kendaraan</div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Kendaraan Terdaftar</h3><button class="btn btn-primary" onclick="openModal('modalTambahKendaraan')">+
+                Tambah</button>
+            </div>
+            <div class="card-body">
+              <div style="padding:10px 12px;border-bottom:1px solid var(--gray-border);">
+                <input class="search-input" placeholder="Cari plat nomor, pemilik..."
+                  oninput="filterKendaraan(this.value,'ownerKendaraanTable')" />
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Plat Nomor</th>
+                    <th>Jenis</th>
+                    <th>Pemilik</th>
+                    <th>No. Telepon</th>
+                    <th>Tanggal Daftar</th>
+                  </tr>
+                </thead>
+                <tbody id="ownerKendaraanTable">
+                  <tr>
+                    <td><b>D 1214 DBT</b></td>
+                    <td><span class="badge badge-motor">Motor</span></td>
+                    <td>Riva Renaldi</td>
+                    <td>085365019373</td>
+                    <td>21 April 2026</td>
+                  </tr>
+                  <tr>
+                    <td><b>D 123 AGB</b></td>
+                    <td><span class="badge badge-mobil">Mobil</span></td>
+                    <td>Revan Aibab</td>
+                    <td>082315146350</td>
+                    <td>22 April 2026</td>
+                  </tr>
+                  <tr>
+                    <td><b>D 123 REN</b></td>
+                    <td><span class="badge badge-motor">Motor</span></td>
+                    <td>Ruspandi</td>
+                    <td>085795003862</td>
+                    <td>22 April 2026</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODALS ============ -->
+  <!-- Modal Tambah Tarif -->
+  <div class="modal-overlay" id="modalTambahTarif">
+    <div class="modal">
+      <div class="modal-title">Tambah Tarif Parkir<button class="modal-close"
+          onclick="closeModal('modalTambahTarif')">×</button></div>
+      <div class="form-field"><label>Jenis Kendaraan</label><select id="tarifJenis">
+          <option>Motor</option>
+          <option>Mobil</option>
+          <option>Truk</option>
+        </select></div>
+      <div class="form-row">
+        <div class="form-field"><label>Tarif Per Jam (Rp)</label><input type="number" id="tarifPerJam"
+            placeholder="1000" /></div>
+        <div class="form-field"><label>Tarif Minimum (Rp)</label><input type="number" id="tarifMin"
+            placeholder="2000" /></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-secondary" onclick="closeModal('modalTambahTarif')">Batal</button>
+        <button class="btn btn-primary" onclick="tambahTarif()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Edit Tarif -->
+  <div class="modal-overlay" id="modalEditTarif">
+    <div class="modal">
+      <div class="modal-title">Edit Tarif Parkir<button class="modal-close"
+          onclick="closeModal('modalEditTarif')">×</button></div>
+      <div class="form-field"><label>Jenis Kendaraan</label><input type="text" id="editTarifJenis" /></div>
+      <div class="form-row">
+        <div class="form-field"><label>Tarif Per Jam (Rp)</label><input type="text" id="editTarifPerJam" /></div>
+        <div class="form-field"><label>Tarif Minimum (Rp)</label><input type="text" id="editTarifMin" /></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-secondary" onclick="closeModal('modalEditTarif')">Batal</button>
+        <button class="btn btn-primary" onclick="simpanEditTarif()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah Area -->
+  <div class="modal-overlay" id="modalTambahArea">
+    <div class="modal">
+      <div class="modal-title">Tambah Area Parkir<button class="modal-close"
+          onclick="closeModal('modalTambahArea')">×</button></div>
+      <div class="form-field"><label>Nama Area</label><input type="text" id="areaNama" placeholder="Contoh: Area C" />
+      </div>
+      <div class="form-row">
+        <div class="form-field"><label>Kapasitas Motor</label><input type="number" id="areaMotor" placeholder="20" />
+        </div>
+        <div class="form-field"><label>Kapasitas Mobil</label><input type="number" id="areaMobil" placeholder="10" />
+        </div>
+      </div>
+      <div class="form-field"><label>Penanggung Jawab</label><input type="text" id="areaPJ"
+          placeholder="Nama petugas" /></div>
+      <div class="form-field"><label>Tarif Motor (Rp/jam)</label><input type="number" id="areaTarif"
+          placeholder="1000" /></div>
+      <div class="form-actions">
+        <button class="btn btn-secondary" onclick="closeModal('modalTambahArea')">Batal</button>
+        <button class="btn btn-primary" onclick="tambahArea()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah Kendaraan -->
+  <div class="modal-overlay" id="modalTambahKendaraan">
+    <div class="modal">
+      <div class="modal-title">Tambah Kendaraan<button class="modal-close"
+          onclick="closeModal('modalTambahKendaraan')">×</button></div>
+      <div class="form-field"><label>Plat Nomor</label><input id="newPlat" type="text" placeholder="D 1234 ABC" /></div>
+      <div class="form-field"><label>Jenis Kendaraan</label><select id="newJenis">
+          <option>Motor</option>
+          <option>Mobil</option>
+        </select></div>
+        <div class="form-field"><label><Area></Area></label><select id="newJenis">
+          <option>Area A</option>
+          <option>Area B</option>
+          <option>Area C</option>
+        </select></div>
+      <div class="form-field"><label>Nama Pemilik</label><input id="newPemilik" type="text"
+          placeholder="Nama lengkap" /></div>
+      <div class="form-field"><label>No. Telepon</label><input id="newTelp" type="text" placeholder="08xxxxxxxxxx" />
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-secondary" onclick="closeModal('modalTambahKendaraan')">Batal</button>
+        <button class="btn btn-primary" onclick="tambahKendaraan()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Parkir Masuk -->
+  <div class="modal-overlay" id="modalParkir">
+    <div class="modal">
+      <div class="modal-title">Parkir Masuk<button class="modal-close" onclick="closeModal('modalParkir')">×</button>
+      </div>
+      <div class="form-field"><label>Plat Nomor</label><input id="parkirPlat" type="text" placeholder="D 1234 ABC" />
+      </div>
+      <div class="form-row">
+        <div class="form-field"><label>Jenis Kendaraan</label><select id="parkirJenis">
+            <option>Motor</option>
+            <option>Mobil</option>
+          </select></div>
+        <div class="form-field"><label>Pilih Area</label><select id="parkirArea">
+            <option>Area A</option>
+            <option>Area B</option>
+            <option>Area C</option>
+          </select></div>
+      </div>
+      <div class="form-field"><label>Nama Pemilik</label><input id="parkirNama" type="text"
+          placeholder="Nama pemilik kendaraan" /></div>
+      <div class="form-actions">
+        <button class="btn btn-secondary" onclick="closeModal('modalParkir')">Batal</button>
+        <button class="btn btn-success" onclick="parkirMasuk()">Parkir Masuk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Konfirmasi Hapus -->
+  <div class="confirm-dialog" id="confirmDialog">
+    <div class="confirm-box">
+      <h4>Konfirmasi Hapus</h4>
+      <p id="confirmMsg">Yakin ingin menghapus data ini? Tindakan tidak dapat dibatalkan.</p>
+      <div class="confirm-btns">
+        <button class="btn btn-secondary" onclick="closeConfirm()">Batal</button>
+        <button class="btn btn-danger" onclick="eksekusiHapus()">🗑️ Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toastEl"></div>
+</body>
+
+</html>
